@@ -7,8 +7,8 @@ const signupSchema = z.object({
   email: z.string().email('Invalid email format'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
   full_name: z.string().min(2, 'Full name must be at least 2 characters'),
-  nrp: z.string().length(9, 'NRP must be exactly 9 characters'),
-  department: z.string().min(2, 'Department must be at least 2 characters'),
+  nrp: z.string().regex(/^\d{9,14}$/, 'NRP harus 9-14 digit angka').or(z.literal('')).default(''),
+  department: z.string().max(100).default(''),
 });
 
 export async function POST(request: NextRequest) {
@@ -38,9 +38,10 @@ export async function POST(request: NextRequest) {
 
         // Sign up user
         const { data: authData, error: authError } = await supabase.auth.signUp({
-            email,
+            email: email.toLowerCase().trim(),
             password,
             options: {
+                emailRedirectTo: `${new URL(request.url).origin}/auth/login`,
                 data: {
                     full_name,
                     nrp,
@@ -50,13 +51,17 @@ export async function POST(request: NextRequest) {
         });
 
         if (authError) {
-            return NextResponse.json({ error: authError.message }, { status: 400 });
+            // Database menolak email di luar @student.its.ac.id dan daftar admin
+            const ditolak = /database error/i.test(authError.message);
+            return NextResponse.json(
+                { error: ditolak ? 'Pendaftaran ditolak. Gunakan email @student.its.ac.id.' : authError.message },
+                { status: 400 }
+            );
         }
 
         return NextResponse.json({
             success: true,
-            user: authData.user,
-            message: "Account created. Please check your email for verification.",
+            needsConfirmation: !authData.session,
         });
     } catch (error) {
         console.error("Signup error:", error);

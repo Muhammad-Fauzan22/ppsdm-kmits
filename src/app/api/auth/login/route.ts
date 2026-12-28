@@ -32,14 +32,6 @@ export async function POST(request: NextRequest) {
 
     const { email, password } = validationResult.data;
 
-    // Validate email domain
-    if (!email.endsWith('@student.its.ac.id')) {
-      return NextResponse.json(
-        { error: 'Only @student.its.ac.id emails are allowed' },
-        { status: 400 }
-      );
-    }
-
     const supabase = await createClient();
 
     // Attempt login
@@ -50,7 +42,7 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       return NextResponse.json(
-        { error: 'Invalid email or password' },
+        { error: error.code === 'email_not_confirmed' ? 'Email belum dikonfirmasi. Cek kotak masuk Anda.' : 'Email atau password salah' },
         { status: 401 }
       );
     }

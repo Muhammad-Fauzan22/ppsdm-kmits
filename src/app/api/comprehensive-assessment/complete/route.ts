@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
 
         // Get the results
         const { data: gaps, error: fetchError } = await supabase
-            .from("comprehensive_gaps")
+            .from("gap_analysis_results")
             .select("*")
             .eq("session_id", session_id)
             .order("gap_score", { ascending: false });
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
 
         // Get session with scores
         const { data: session } = await supabase
-            .from("comprehensive_sessions")
+            .from("assessment_sessions")
             .select("*")
             .eq("id", session_id)
             .single();
@@ -98,7 +98,7 @@ export async function GET(request: NextRequest) {
         const sessionId = searchParams.get("session_id");
 
         let query = supabase
-            .from("comprehensive_gaps")
+            .from("gap_analysis_results")
             .select("*")
             .eq("user_id", user.id)
             .order("gap_score", { ascending: false });

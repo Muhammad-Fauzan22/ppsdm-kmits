@@ -24,13 +24,14 @@ interface Module {
 
 const moduleInfo = [
     { number: 1, name: "Kognitif & Intelektual", icon: "🧠", color: "from-purple-500 to-indigo-600" },
-    { number: 2, name: "Emosional & Sosial", icon: "💚", color: "from-teal-500 to-cyan-600" },
-    { number: 3, name: "Kesehatan Fisik", icon: "💪", color: "from-red-500 to-pink-600" },
-    { number: 4, name: "Literasi Finansial", icon: "💰", color: "from-yellow-500 to-orange-600" },
-    { number: 5, name: "Karakter & Nilai", icon: "⭐", color: "from-amber-500 to-yellow-600" },
-    { number: 6, name: "Spiritual & Makna", icon: "🕊️", color: "from-violet-500 to-purple-600" },
-    { number: 7, name: "Lingkungan", icon: "🌿", color: "from-green-500 to-emerald-600" },
-    { number: 8, name: "Karir & Profesional", icon: "💼", color: "from-blue-500 to-indigo-600" },
+    { number: 2, name: "Manajemen Diri", icon: "🎯", color: "from-blue-500 to-indigo-600" },
+    { number: 3, name: "Literasi Finansial", icon: "💰", color: "from-yellow-500 to-orange-600" },
+    { number: 4, name: "Kesehatan Fisik", icon: "💪", color: "from-red-500 to-pink-600" },
+    { number: 5, name: "Emosional & Sosial", icon: "💚", color: "from-teal-500 to-cyan-600" },
+    { number: 6, name: "Kesehatan Mental", icon: "🧘", color: "from-sky-500 to-blue-600" },
+    { number: 7, name: "Karakter & Etika", icon: "⭐", color: "from-amber-500 to-yellow-600" },
+    { number: 8, name: "Spiritual & Makna", icon: "🕊️", color: "from-violet-500 to-purple-600" },
+    { number: 9, name: "Lingkungan", icon: "🌿", color: "from-green-500 to-emerald-600" },
 ];
 
 const likertOptions = [
@@ -92,7 +93,7 @@ export default function ComprehensiveAssessmentPage() {
 
     const totalQuestions = modules.reduce((sum, m) => sum + m.totalQuestions, 0);
     const answeredQuestions = Object.keys(responses).length;
-    const progressPercent = Math.round((answeredQuestions / totalQuestions) * 100);
+    const progressPercent = totalQuestions ? Math.round((answeredQuestions / totalQuestions) * 100) : 0;
 
     const handleAnswer = (value: number) => {
         if (!currentQuestion) return;

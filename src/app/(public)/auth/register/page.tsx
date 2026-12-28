@@ -13,11 +13,55 @@ export default function RegisterPage() {
         fullName: '',
         email: '',
         password: '',
-        faculty: '',
-        interest: [] as string[]
+        nrp: '',
+        department: '',
     });
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [checkEmail, setCheckEmail] = useState(false);
+    const set = (key: keyof typeof formData) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+        setFormData({ ...formData, [key]: e.target.value });
 
-    const handleNext = () => setStep(step + 1);
+    const handleNext = () => {
+        const email = formData.email.trim().toLowerCase();
+        if (step === 1) {
+            if (formData.fullName.trim().length < 2) return setError('Isi nama lengkap Anda.');
+            if (!/^\S+@\S+\.\S+$/.test(email)) return setError('Email tidak valid.');
+            if (formData.password.length < 8) return setError('Password minimal 8 karakter.');
+            const nrp = email.match(/^(\d{9,14})@/)?.[1];
+            if (nrp && !formData.nrp) setFormData({ ...formData, nrp });
+        }
+        if (step === 2 && formData.nrp && !/^\d{9,14}$/.test(formData.nrp)) return setError('NRP harus 9-14 digit angka.');
+        setError('');
+        setStep(step + 1);
+    };
+
+    const handleSubmit = async () => {
+        setLoading(true);
+        setError('');
+        try {
+            const res = await fetch('/api/auth/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: formData.email.trim(),
+                    password: formData.password,
+                    full_name: formData.fullName.trim(),
+                    nrp: formData.nrp.trim(),
+                    department: formData.department,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.details?.[0]?.message || data.error || 'Pendaftaran gagal');
+            if (data.needsConfirmation) return setCheckEmail(true);
+            router.push('/dashboard/home');
+            router.refresh();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'Pendaftaran gagal');
+        } finally {
+            setLoading(false);
+        }
+    };
     const handleBack = () => setStep(step - 1);
 
     return (
@@ -96,15 +140,15 @@ export default function RegisterPage() {
                                 <div className="space-y-4">
                                     <div className="space-y-1.5">
                                         <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Full Legal Name</label>
-                                        <input type="text" className="w-full px-4 py-3 rounded-lg border border-white/10 bg-[#0F172A] text-white placeholder-slate-600 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-sm" placeholder="e.g. Ahmad Fauzan" />
+                                        <input type="text" className="w-full px-4 py-3 rounded-lg border border-white/10 bg-[#0F172A] text-white placeholder-slate-600 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-sm" placeholder="e.g. Ahmad Fauzan" value={formData.fullName} onChange={set('fullName')} autoComplete="name" />
                                     </div>
                                     <div className="space-y-1.5">
                                         <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Email Address</label>
-                                        <input type="email" className="w-full px-4 py-3 rounded-lg border border-white/10 bg-[#0F172A] text-white placeholder-slate-600 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-sm" placeholder="name@example.com" />
+                                        <input type="email" className="w-full px-4 py-3 rounded-lg border border-white/10 bg-[#0F172A] text-white placeholder-slate-600 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-sm" placeholder="nrp@student.its.ac.id" value={formData.email} onChange={set('email')} autoComplete="email" />
                                     </div>
                                     <div className="space-y-1.5">
                                         <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Password</label>
-                                        <input type="password" className="w-full px-4 py-3 rounded-lg border border-white/10 bg-[#0F172A] text-white placeholder-slate-600 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-sm" placeholder="Create a strong password" />
+                                        <input type="password" className="w-full px-4 py-3 rounded-lg border border-white/10 bg-[#0F172A] text-white placeholder-slate-600 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-sm" placeholder="Create a strong password" value={formData.password} onChange={set('password')} autoComplete="new-password" />
                                     </div>
                                 </div>
                             </div>
@@ -122,7 +166,7 @@ export default function RegisterPage() {
                                         <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Student ID (NRP)</label>
                                         <div className="relative">
                                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 material-symbols-outlined text-[18px]">badge</span>
-                                            <input type="text" className="w-full pl-10 pr-4 py-3 rounded-lg border border-white/10 bg-[#0F172A] text-white placeholder-slate-600 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-sm" placeholder="502520..." />
+                                            <input type="text" className="w-full pl-10 pr-4 py-3 rounded-lg border border-white/10 bg-[#0F172A] text-white placeholder-slate-600 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-sm" placeholder="502520..." value={formData.nrp} onChange={set('nrp')} inputMode="numeric" />
                                         </div>
                                     </div>
 
@@ -130,11 +174,11 @@ export default function RegisterPage() {
                                         <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Department</label>
                                         <div className="relative">
                                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 material-symbols-outlined text-[18px]">apartment</span>
-                                            <select className="w-full pl-10 pr-4 py-3 rounded-lg border border-white/10 bg-[#0F172A] text-white focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-sm appearance-none">
-                                                <option>Select your department</option>
-                                                <option>Informatics</option>
-                                                <option>Information Systems</option>
-                                                <option>Electrical Engineering</option>
+                                            <select value={formData.department} onChange={set('department')} className="w-full pl-10 pr-4 py-3 rounded-lg border border-white/10 bg-[#0F172A] text-white focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-sm appearance-none">
+                                                <option value="">Pilih departemen</option>
+                                                {["Teknik Mesin", "Teknik Informatika", "Sistem Informasi", "Teknik Elektro", "Teknik Industri", "Teknik Sipil", "Teknik Kimia", "Lainnya"].map((d) => (
+                                                    <option key={d} value={d}>{d}</option>
+                                                ))}
                                             </select>
                                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 material-symbols-outlined text-[18px]">expand_more</span>
                                         </div>
@@ -156,15 +200,18 @@ export default function RegisterPage() {
                                 <div className="bg-[#0F172A] rounded-xl p-4 border border-white/5 text-left text-sm space-y-3">
                                     <div className="flex justify-between border-b border-white/5 pb-2">
                                         <span className="text-slate-500">Name</span>
-                                        <span className="text-white font-medium">Ahmad Fauzan</span>
+                                        <span className="text-white font-medium">{formData.fullName}</span>
                                     </div>
                                     <div className="flex justify-between border-b border-white/5 pb-2">
                                         <span className="text-slate-500">Department</span>
-                                        <span className="text-white font-medium">Informatics</span>
+                                        <span className="text-white font-medium">{formData.department || '-'}</span>
                                     </div>
                                 </div>
                             </div>
                         )}
+
+                        {error && <p role="alert" className="mt-6 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
+                        {checkEmail && <p role="status" className="mt-6 rounded-lg border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-300">Akun dibuat. Buka email Anda untuk konfirmasi, lalu masuk.</p>}
 
                         {/* Navigation Buttons */}
                         <div className="pt-8 mt-4 border-t border-white/5 flex flex-col-reverse sm:flex-row justify-between items-center gap-4">
@@ -179,10 +226,11 @@ export default function RegisterPage() {
                             )}
 
                             <button
-                                onClick={step < 3 ? handleNext : () => { }}
+                                onClick={step < 3 ? handleNext : handleSubmit}
+                                disabled={loading || checkEmail}
                                 className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-8 rounded-lg shadow-lg shadow-blue-600/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
                             >
-                                {step < 3 ? 'Continue' : 'Complete Registration'}
+                                {step < 3 ? 'Continue' : (loading ? 'Memproses...' : 'Complete Registration')}
                             </button>
                         </div>
                     </div>

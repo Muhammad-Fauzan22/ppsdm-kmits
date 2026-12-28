@@ -1,16 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabase/server';
 
 // API Route for persisting assessment results
 // Uses Supabase for storage
 
-// Note: In production, use proper environment variable handling
-const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    ? createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    )
-    : null;
+// Hasil selalu disimpan dan dibaca atas nama pengguna yang login
+async function getUserClient() {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    return user ? { supabase, user } : null;
+}
 
 // Assessment result interface
 interface AssessmentResult {
@@ -37,12 +36,11 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // If Supabase is not configured, use localStorage simulation
-        if (!supabase) {
-            console.log('[AssessmentAPI] Supabase not configured, using mock storage');
+        const session = await getUserClient();
+        if (!session) {
             return NextResponse.json({
                 success: true,
-                message: 'Assessment saved (mock mode)',
+                message: 'Belum login: hasil tidak disimpan ke akun',
                 data: {
                     id: `mock_${Date.now()}`,
                     ...body,
@@ -52,10 +50,10 @@ export async function POST(request: NextRequest) {
         }
 
         // Save to Supabase
-        const { data, error } = await supabase
+        const { data, error } = await session.supabase
             .from('assessment_results')
             .insert([{
-                user_id: body.userId || 'anonymous',
+                user_id: session.user.id,
                 dimension: body.dimension,
                 score: body.score,
                 percentile: body.percentile,
@@ -100,23 +98,22 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url);
-        const userId = searchParams.get('userId') || 'anonymous';
         const dimension = searchParams.get('dimension');
 
-        // If Supabase is not configured, return mock data
-        if (!supabase) {
+        const session = await getUserClient();
+        if (!session) {
             return NextResponse.json({
                 success: true,
                 data: getMockAssessmentData(dimension),
-                message: 'Mock data (Supabase not configured)'
+                message: 'Data contoh (belum login)'
             });
         }
 
         // Build query
-        let query = supabase
+        let query = session.supabase
             .from('assessment_results')
             .select('*')
-            .eq('user_id', userId)
+            .eq('user_id', session.user.id)
             .order('completed_at', { ascending: false });
 
         if (dimension) {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
@@ -46,6 +48,22 @@ const navigation = [
 ];
 
 export function Sidebar() {
+  const [name, setName] = useState("");
+  const [department, setDepartment] = useState("");
+
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data: { user } }: any) => {
+      if (!user) return;
+      setName(user.user_metadata?.full_name || user.email || "");
+      setDepartment(user.user_metadata?.department || "");
+    });
+  }, []);
+
+  const logout = async () => {
+    await createClient().auth.signOut();
+    window.location.href = "/auth/login";
+  };
+
   const pathname = usePathname();
 
   return (
@@ -124,17 +142,22 @@ export function Sidebar() {
           <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 p-[2px]">
             <div className="w-full h-full rounded-full bg-[#0A0F1A] border border-transparent overflow-hidden">
               <div className="w-full h-full bg-slate-700 flex items-center justify-center text-white font-bold">
-                U
+                {(name || "T").charAt(0).toUpperCase()}
               </div>
               {/* Image would go here */}
             </div>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-white truncate group-hover:text-cyan-400 transition-colors">Mahasiswa</p>
-            <p className="text-xs text-slate-500 truncate">S1 Informatika</p>
+            <p className="text-sm font-bold text-white truncate group-hover:text-cyan-400 transition-colors">{name || "Tamu"}</p>
+            <p className="text-xs text-slate-500 truncate">{name ? department || "Mahasiswa ITS" : "Belum masuk"}</p>
           </div>
           <Settings className="w-5 h-5 text-slate-500 group-hover:rotate-90 transition-transform duration-500" />
         </Link>
+        {name ? (
+          <button onClick={logout} className="mt-2 w-full rounded-lg py-2 text-sm text-slate-400 hover:bg-white/5 hover:text-white">Keluar</button>
+        ) : (
+          <Link href="/auth/login" className="mt-2 block rounded-lg py-2 text-center text-sm text-cyan-400 hover:bg-white/5">Masuk</Link>
+        )}
       </div>
     </aside>
   );

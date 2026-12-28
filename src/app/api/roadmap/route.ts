@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
             .from("development_roadmaps")
             .select(`
         *,
-        session:comprehensive_sessions(
+        session:assessment_sessions(
           dimension_scores,
           overall_score,
           completed_at

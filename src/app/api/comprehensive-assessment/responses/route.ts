@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
 
         // Verify session belongs to user
         const { data: session, error: sessionError } = await supabase
-            .from("comprehensive_sessions")
+            .from("assessment_sessions")
             .select("*")
             .eq("id", session_id)
             .eq("user_id", user.id)
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
         );
 
         await supabase
-            .from("comprehensive_sessions")
+            .from("assessment_sessions")
             .update({
                 current_question: answeredCount || 0,
             })
@@ -118,7 +118,7 @@ export async function GET(request: NextRequest) {
             .from("comprehensive_responses")
             .select(`
         *,
-        question:assessment_instruments_v2(dimension, subdimension, question_text)
+        question:assessment_instruments(dimension, subdimension, question_text)
       `)
             .eq("session_id", sessionId);
 

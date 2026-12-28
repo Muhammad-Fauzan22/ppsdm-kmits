@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/lib/supabase/env';
+
+// Hanya untuk admin (daftar admin ada di database)
+const ADMIN_PATHS = /^\/(admin|alchemy|architecture|content-generator|content|developer|impact|issuer|orchestrator|gre\/admin|dashboard\/monitoring|api\/(admin|content-generator|jobs|process|library|monitoring|webhooks|gre\/(ingest|test-ingest)))(\/|$)/;
 
 // ============================================================================
 // RATE LIMITING - Production-ready with in-memory fallback
@@ -94,7 +99,7 @@ function buildCSP(): string {
 // MIDDLEWARE
 // ============================================================================
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const ip =
     request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
@@ -147,7 +152,32 @@ export function middleware(request: NextRequest) {
       );
     }
 
-    const response = NextResponse.next();
+    let response = NextResponse.next({ request });
+
+    // Perbarui sesi login dan jaga halaman admin
+    const isAdminPath = ADMIN_PATHS.test(pathname);
+    if (isAdminPath || request.cookies.getAll().some((c) => c.name.startsWith('sb-'))) {
+      const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        cookies: {
+          getAll: () => request.cookies.getAll(),
+          setAll: (items) => {
+            items.forEach(({ name, value }) => request.cookies.set(name, value));
+            response = NextResponse.next({ request });
+            items.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          },
+        },
+      });
+      const { data: { user } } = await supabase.auth.getUser();
+      if (isAdminPath) {
+        const isAdmin = user ? (await supabase.rpc('is_admin')).data === true : false;
+        if (!isAdmin) {
+          if (pathname.startsWith('/api/')) {
+            return NextResponse.json({ error: 'Khusus admin' }, { status: user ? 403 : 401 });
+          }
+          return NextResponse.redirect(new URL(user ? '/dashboard/home' : '/auth/login', request.url));
+        }
+      }
+    }
 
     // ── Security Headers ──────────────────────────────────────────────────────
     response.headers.set('X-Frame-Options', 'DENY');
