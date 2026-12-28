@@ -85,7 +85,10 @@ const nextConfig = {
   },
 
   // Webpack configuration for path aliases and bundle analyzer
-  webpack: (config, { isServer }) => {
+  webpack: (config, { isServer, dev }) => {
+    // Cache build produksi bisa mencapai 1 GB dan melebihi batas unggah Vercel
+    if (!dev) config.cache = false;
+
     // Fix path aliases for Next.js 15.5+ using absolute paths
     config.resolve.alias = {
       ...config.resolve.alias,
