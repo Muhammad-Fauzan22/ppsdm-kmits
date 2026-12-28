@@ -75,13 +75,16 @@ const mockSunburstData = {
   ]
 };
 
+// Angka contoh yang tetap sama di server dan browser
+const contoh = (i: number, k: number) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1;
+
 // 3. Self Management Timeline
 const mockTimelineData = Array.from({ length: 30 }, (_, i) => ({
   date: `2024-01-${i + 1}`,
-  deepWork: Math.floor(Math.random() * 100),
-  taskCompletion: Math.floor(Math.random() * 100),
-  focusDuration: Math.floor(Math.random() * 100),
-  distractions: Math.floor(Math.random() * 10)
+  deepWork: Math.floor(contoh(i, 1) * 100),
+  taskCompletion: Math.floor(contoh(i, 2) * 100),
+  focusDuration: Math.floor(contoh(i, 3) * 100),
+  distractions: Math.floor(contoh(i, 4) * 10)
 }));
 
 const mockGaugeMetrics = [
@@ -94,9 +97,9 @@ const mockGaugeMetrics = [
 const mockHeatmapData = Array.from({ length: 30 }, (_, i) => ({
   date: `2024-01-${i + 1}`,
   habits: {
-    morning_routine: Math.floor(Math.random() * 4),
-    deep_work_sessions: Math.floor(Math.random() * 5),
-    exercise: Math.random() > 0.5 ? 1 : 0
+    morning_routine: Math.floor(contoh(i, 5) * 4),
+    deep_work_sessions: Math.floor(contoh(i, 6) * 5),
+    exercise: contoh(i, 7) > 0.5 ? 1 : 0
   }
 }));
 

@@ -30,7 +30,8 @@ function generateMockData(): DayActivity[] {
     const dateStr = date.toISOString().split('T')[0];
 
     // Generate realistic-looking activity data
-    const rand = Math.random();
+    // Data contoh: tetap sama di server dan browser
+    const rand = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
     let level: 0 | 1 | 2 | 3 | 4 = 0;
     const activities: string[] = [];
 

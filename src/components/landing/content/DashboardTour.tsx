@@ -9,19 +9,19 @@ const slides = [
         id: "radar",
         title: "Holistic Development Radar",
         desc: "Visualisasi 9 dimensi dengan progress tracking dan color-coded development stages.",
-        image: "/assets/dashboard-preview.png" // Placeholder, assuming this asset exists or will be added
+        image: "/dashboard-preview.png" // Placeholder, assuming this asset exists or will be added
     },
     {
         id: "goals",
         title: "Goal Tracking System",
         desc: "SMART metrics dengan progress bars dan predictive completion dates.",
-        image: "/assets/dashboard-preview.png"
+        image: "/dashboard-preview.png"
     },
     {
         id: "pathway",
         title: "Learning Pathway Navigator",
         desc: "Google Maps untuk pengembangan skill dengan prerequisite mapping.",
-        image: "/assets/dashboard-preview.png"
+        image: "/dashboard-preview.png"
     }
 ];
 

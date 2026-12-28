@@ -75,13 +75,13 @@ function buildCSP(): string {
     isDev
       ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
       : "script-src 'self' 'unsafe-inline'",
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: https: blob:",
-    "font-src 'self' data:",
+    "font-src 'self' data: https://fonts.gstatic.com",
     "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.groq.com https://api.openai.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com",
     "media-src 'self' blob:",
     "object-src 'none'",
-    "frame-src 'none'",
+    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com",
     "base-uri 'self'",
     "form-action 'self'",
     "upgrade-insecure-requests",

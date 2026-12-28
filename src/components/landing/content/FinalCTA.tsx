@@ -23,7 +23,7 @@ export function FinalCTA() {
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
                     <Link
-                        href="/login"
+                        href="/auth/login"
                         className="w-full sm:w-auto px-8 py-4 bg-white text-brand-blue hover:bg-slate-50 font-bold rounded-xl transition-all hover:scale-105 shadow-xl shadow-indigo-900/20 flex items-center justify-center gap-2"
                     >
                         <span className="material-symbols-outlined">rocket_launch</span>

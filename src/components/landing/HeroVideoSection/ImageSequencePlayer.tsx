@@ -57,7 +57,8 @@ export function ImageSequencePlayer({
 
     const drawFrame = () => {
       const image = images[currentFrame];
-      if (!image) {
+      // width 0 = bitmap sudah ditutup
+      if (!image || image.width === 0 || canvas.width === 0 || canvas.height === 0) {
         rafRef.current = requestAnimationFrame(drawFrame);
         return;
       }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ImageSequencePlayer } from "./ImageSequencePlayer";
@@ -11,6 +11,10 @@ import {
   TOTAL_FRAMES,
   ANIMATION_CONFIG,
 } from "./constants";
+
+// Harus stabil antar-render; bila dibuat ulang, gambar akan dimuat terus-menerus
+const FRAME_PATHS = getAllFramePaths();
+const NO_PRIORITY: number[] = [];
 
 interface HeroVideoSectionProps {
   className?: string;
@@ -34,23 +38,20 @@ export function HeroVideoSection({ className }: HeroVideoSectionProps) {
     return () => mediaQuery.removeEventListener("change", handler);
   }, []);
 
-  // Generate frame paths
-  const framePaths = getAllFramePaths();
+  // Hide loading indicator once enough frames loaded
+  const handleProgress = useCallback((loaded: number) => {
+    if (loaded > 5) setShowLoadingIndicator(false);
+  }, []);
 
   // Preload images with priority frames first
   const {
     images,
     loadedCount,
   } = useImagePreloader({
-    imagePaths: framePaths,
-    priorityIndices: [], // Disabled priority loading
+    imagePaths: FRAME_PATHS,
+    priorityIndices: NO_PRIORITY, // Disabled priority loading
     skipFrames: 0, // Disabled performance-based skipping
-    onProgress: (loaded: number, total: number) => {
-      // Hide loading indicator once enough frames loaded
-      if (loaded > 5) {
-        setShowLoadingIndicator(false);
-      }
-    },
+    onProgress: handleProgress,
   });
 
   // Boomerang animation loop with complex pattern: 1→40→80→40→1
@@ -149,6 +150,7 @@ export function HeroVideoSection({ className }: HeroVideoSectionProps) {
 
           {/* Gradient overlays container */}
           <div className="absolute inset-0 z-[5]">
+            <div className="absolute inset-0 bg-[#070B14]/50" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/40 to-transparent" />
           </div>
         </div>

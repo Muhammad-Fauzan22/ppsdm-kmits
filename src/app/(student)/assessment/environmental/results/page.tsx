@@ -45,7 +45,7 @@ export default function EnvironmentalResultsPage() {
         const checkUser = async () => {
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) {
-                router.push("/login");
+                router.push("/auth/login");
                 return;
             }
             setUser(user);

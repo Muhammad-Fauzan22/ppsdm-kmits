@@ -30,26 +30,6 @@ const colorClasses: Record<string, { bg: string; border: string; text: string }>
   green: { bg: 'from-green-500/20 to-green-600/10', border: 'border-green-500/30', text: 'text-green-400' },
 };
 
-function Header() {
-  return (
-    <header className="fixed top-0 z-50 w-full border-b border-white/5 bg-[#0A0F1A]/80 backdrop-blur-xl">
-      <div className="flex h-16 items-center justify-between px-6 max-w-7xl mx-auto">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-its-blue to-brand-blue flex items-center justify-center">
-            <span className="material-symbols-outlined text-white">analytics</span>
-          </div>
-          <span className="text-xl font-bold text-white">PPSDM KMM</span>
-        </Link>
-        <nav className="hidden md:flex items-center gap-6">
-          <Link href="/" className="text-slate-300 hover:text-white transition-colors">Beranda</Link>
-          <span className="text-white font-medium">Assessment</span>
-          <Link href="/dashboard" className="text-slate-300 hover:text-white transition-colors">Dashboard</Link>
-        </nav>
-      </div>
-    </header>
-  );
-}
-
 export default function AssessmentPage() {
   const { startSession, completedDimensions, dimensions: progress } = useAssessmentStore();
   
@@ -71,7 +51,6 @@ export default function AssessmentPage() {
   
   return (
     <div className="min-h-screen bg-[#0A0F1A] text-white pt-20 pb-12 px-6">
-      <Header />
       
       <div className="max-w-7xl mx-auto">
         {/* Header */}
@@ -131,7 +110,7 @@ export default function AssessmentPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
               >
-                <Link href={`/assessment/${dim.id}/info`}>
+                <Link href={`/assessment/${dim.id}`}>
                   <div className={`glass-card rounded-2xl p-6 cursor-pointer hover:-translate-y-2 transition-all duration-300 border ${colors.border} ${isCompleted ? 'bg-green-500/10' : ''}`}>
                     {/* Status Badge */}
                     <div className="flex justify-between items-start mb-4">
@@ -204,7 +183,7 @@ export default function AssessmentPage() {
           // Navigate to first incomplete dimension
           const nextDim = dimensions.find(d => !completedDimensions.includes(d.id));
           if (nextDim) {
-            window.location.href = `/assessment/${nextDim.id}/info`;
+            window.location.href = `/assessment/${nextDim.id}`;
           }
         }}
         onViewResults={() => {

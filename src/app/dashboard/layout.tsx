@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="dark min-h-screen bg-[#070B14] text-slate-200 font-sans selection:bg-cyan-500/30">
       <Sidebar />
       <div className="lg:pl-72 flex flex-col min-h-screen transition-all duration-300 ease-in-out">
         <Header />

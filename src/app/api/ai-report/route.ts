@@ -6,7 +6,7 @@ import Groq from 'groq-sdk';
 // Generates personalized narrative reports based on assessment results
 
 const groq = new Groq({
-    apiKey: process.env.GROQ_API_KEY,
+    apiKey: process.env.GROQ_API_KEY || "belum-diisi", // jangan gagalkan build bila env kosong
 });
 
 const PSYCHOMETRIC_PROMPT = `Kamu adalah seorang psikolog pendidikan dan konselor pengembangan mahasiswa. Tugasmu adalah menginterpretasikan hasil assessment psikometrik mahasiswa teknik Indonesia.

@@ -49,7 +49,7 @@ export default function SchemaVisualizer() {
                                 <div key={table} className="px-4 py-1.5 hover:bg-[#161B22] cursor-pointer flex justify-between group">
                                     <span className="text-[#C9D1D9] group-hover:text-blue-400">{table}</span>
                                     <span className="text-gray-600 text-[10px] group-hover:text-gray-400">
-                                        {Math.floor(Math.random() * 200)}k rows
+                                        {(table.length * 37) % 200}k rows
                                     </span>
                                 </div>
                             ))}

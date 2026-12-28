@@ -8,7 +8,7 @@ if (!groqApiKey) {
 }
 
 export const groq = new Groq({
-    apiKey: groqApiKey,
+    apiKey: groqApiKey || "belum-diisi", // jangan gagalkan build bila env kosong
 });
 
 export const MODEL_NAME = "llama3-70b-8192"; // Fast and powerful

@@ -1,12 +1,13 @@
 "use server";
 
 import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_URL } from "@/lib/supabase/env";
 import { huntVideos } from "@/lib/services/video-hunter";
 import { searchEducationalVideos } from "@/lib/youtube";
 
 const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY! // Use service role for writes
+    SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_ROLE_KEY || "belum-diisi" // Use service role for writes
 );
 
 // --- Original Logic (Topic Based) ---

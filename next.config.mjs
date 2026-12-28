@@ -34,6 +34,42 @@ const nextConfig = {
     ];
   },
 
+  // Tautan di UI yang halamannya ada di alamat lain
+  async redirects() {
+    return [
+      { source: '/login', destination: '/auth/login', permanent: false },
+      { source: '/register', destination: '/auth/register', permanent: false },
+      { source: '/auth/forgot-password', destination: '/recovery', permanent: false },
+      { source: '/courses', destination: '/dashboard/courses', permanent: false },
+      { source: '/lms', destination: '/dashboard/courses', permanent: false },
+      { source: '/research', destination: '/research/findings', permanent: false },
+      { source: '/demos', destination: '/dashboard/home', permanent: false },
+      { source: '/demo', destination: '/dashboard/home', permanent: false },
+      { source: '/achievements', destination: '/dashboard/achievements', permanent: false },
+      { source: '/idp', destination: '/idp/create', permanent: false },
+      { source: '/assessment/start', destination: '/assessment', permanent: false },
+      { source: '/assessment/preview', destination: '/assessment', permanent: false },
+      { source: '/faculty/dashboard', destination: '/faculty', permanent: false },
+      { source: '/admin', destination: '/admin/dashboard', permanent: false },
+      { source: '/supervisor', destination: '/supervisor/dashboard', permanent: false },
+      { source: '/dashboard/profile', destination: '/profile', permanent: false },
+      { source: '/dashboard/settings', destination: '/settings', permanent: false },
+      { source: '/dashboard/notifications', destination: '/notifications', permanent: false },
+      { source: '/dashboard/dimensions', destination: '/dashboard/holistic', permanent: false },
+      { source: '/dashboard/self-management', destination: '/dashboard/dimensions/self-management', permanent: false },
+      { source: '/dashboard/physical', destination: '/dashboard/dimensions/physical', permanent: false },
+      { source: '/dashboard/environmental', destination: '/dashboard/dimensions/environmental', permanent: false },
+      { source: '/assessment/:dimensi/info', destination: '/assessment/:dimensi', permanent: false },
+      { source: '/dashboard/analytics', destination: '/dashboard/assessment-results', permanent: false },
+      { source: '/dashboard/mentoring', destination: '/mentorship', permanent: false },
+      { source: '/admin/reports', destination: '/admin/analytics', permanent: false },
+      { source: '/admin/content', destination: '/admin/lms', permanent: false },
+      { source: '/admin/settings', destination: '/admin/configuration', permanent: false },
+      { source: '/admin/security', destination: '/admin/configuration', permanent: false },
+      { source: '/admin/logs', destination: '/admin/orchestrator', permanent: false },
+    ];
+  },
+
   // Image optimization
   images: {
     remotePatterns: [

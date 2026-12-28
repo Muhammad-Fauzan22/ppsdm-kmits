@@ -94,7 +94,7 @@ export const metadata: Metadata = {
     siteName: "PPSDM KM ITS",
     images: [
       {
-        url: "/og-image.jpg", // Wajib ada di folder public/
+        url: "/dashboard-preview.png", // Wajib ada di folder public/
         width: 1200,
         height: 630,
         alt: "PPSDM KM ITS Dashboard Preview",
@@ -107,12 +107,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "PPSDM KM ITS",
     description: "Portal Pengembangan Sumber Daya Mahasiswa ITS.",
-    images: ["/og-image.jpg"],
+    images: ["/dashboard-preview.png"],
   },
 
   icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png", // Icon untuk "Add to Home Screen" di iPhone
+    icon: "/icons/icon-192x192.png",
+    apple: "/icons/icon-192x192.png", // Icon untuk "Add to Home Screen" di iPhone
   },
 };
 
@@ -125,15 +125,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
         />
+      </head>
+      <body className="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col overflow-x-hidden">
         {/* Skip to main content link for accessibility */}
         <a
           href="#main-content"
-          className="sr-only focus:not-focus:absolute focus:not-focus:top-4 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-opacity-100 focus:bg-white focus:p-4 focus:rounded-md focus:shadow-lg focus:z-50"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:rounded-md focus:bg-white focus:p-4 focus:text-slate-900 focus:shadow-lg"
         >
           Skip to main content
         </a>
-      </head>
-      <body className="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col overflow-x-hidden">
         {children}
         <NudgeNotification />
       </body>

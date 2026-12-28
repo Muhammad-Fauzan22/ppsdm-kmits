@@ -51,10 +51,17 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, fullWidth, asChild = false, isLoading, children, ...props }, ref) => {
-    const Comp = asChild ? Slot : motion.button;
+    if (asChild) {
+      // Slot hanya menerima satu anak dan bukan elemen framer-motion
+      return (
+        <Slot className={cn(buttonVariants({ variant, size, fullWidth, className }))} ref={ref} {...(props as any)}>
+          {children as React.ReactNode}
+        </Slot>
+      );
+    }
 
     return (
-      <Comp
+      <motion.button
         className={cn(buttonVariants({ variant, size, fullWidth, className }))}
         ref={ref}
         disabled={isLoading || props.disabled}
@@ -65,7 +72,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {children as React.ReactNode}
-      </Comp>
+      </motion.button>
     );
   }
 );

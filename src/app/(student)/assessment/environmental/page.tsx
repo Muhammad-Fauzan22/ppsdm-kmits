@@ -26,7 +26,7 @@ export default function EnvironmentalAssessmentPage() {
     useEffect(() => {
         const checkUser = async () => {
             const { data: { user } } = await supabase.auth.getUser();
-            if (!user) router.push("/login"); // Or handle redirect
+            if (!user) router.push("/auth/login"); // Or handle redirect
             setUser(user);
             setLoading(false);
         };
